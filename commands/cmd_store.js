@@ -16,7 +16,7 @@ export default async function (interaction, env, ctx) {
 
   if (!_game_info) {
     return new ClientError({
-      title: "Title Not Found",
+      title: "Error",
       message: `Unable to resolve this title's game information.`,
       json: interaction.data
     }).ShowModal();
