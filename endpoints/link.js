@@ -156,7 +156,7 @@ async function _updateRoleConnection(
 
   if (!botUser?.email) {
     throw new Error(
-      "Could not find a Teapot account linked to Discord"
+      "You need to link a console before you can claim roles"
     );
   }
 
@@ -171,7 +171,7 @@ async function _updateRoleConnection(
 
   if (!teapot?.user) {
     throw new Error(
-      "Teapot API returned an invalid account response"
+      "Linked console is no longer valid and requires re-linking"
     );
   }
 
@@ -217,7 +217,7 @@ async function _updateRoleConnection(
   //-------------------------------------------------------------------------
 
   console.info(
-    `[endpoints:link] Successfully connected Teapot account "${teapot.user.name}" to Discord user "${getDisplayName(
+    `[endpoints:link] Successfully synced Teapot account "${teapot.user.name}" with Discord user "${getDisplayName(
       discordUser.user
     )}"`
   );
@@ -225,11 +225,11 @@ async function _updateRoleConnection(
   return _htmlResponse(
     ConnectionResult({
       success: true,
-      title: "Connected Successfully",
+      title: "Synced Successfully",
       description:
-        "Your Teapot account is now connected to Discord",
+        "Your Teapot stats are now synced to Discord",
       tip:
-        "You can close this window and go back to Discord.",
+        "You can close this window and go back to Discord to claim roles.",
       discordUser: discordUser.user,
       teapotUser: teapot.user,
     })
