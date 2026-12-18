@@ -73,7 +73,7 @@ export default async function (request, env, ctx) {
 //-----------------------------------------------------------------------------
 // Purpose: Let's Discord know we are alive
 //-----------------------------------------------------------------------------
-function _handlePingRequest() {
+function _handlePingRequest(interaction) {
   console.log(`[${InteractionType[interaction.type]}]: PING!`);
   return new JsonResponse({ type: InteractionResponseType.PONG });
 }
