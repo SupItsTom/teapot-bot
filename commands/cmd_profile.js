@@ -1,6 +1,15 @@
 import { InteractionResponseFlags, InteractionResponseType, MessageComponentTypes } from 'discord-interactions';
 import { IsStaging, JsonResponse, numberWithCommas, truncateRelativeTime } from '../utils/client';
-import { getDiscordUser, MessageComponent, ClientError, getAvatarUrl, Discord, AppWebhookEventType, getBannerUrl } from '../utils/discord';
+import {
+	getDiscordUser,
+	MessageComponent,
+	ClientError,
+	getAvatarUrl,
+	Discord,
+	AppWebhookEventType,
+	getBannerUrl,
+	getDisplayName,
+} from '../utils/discord';
 import { postTeapotRequest, TeapotBot, UserAvatarType, UserBannerType } from '../utils/teapot';
 import { ButtonStyle, ComponentType } from 'discord-api-types/v10';
 import { Xbox } from '../utils/xbox';
@@ -48,30 +57,30 @@ export default async function (interaction, env, ctx) {
 			components: [
 				{
 					type: MessageComponentTypes.CONTAINER,
-					components: [
-						MessageComponent.Text(`**PROFILE**`, -1),
-
-						..._profileComponent({ bot_user, discord_user, teapot, _game_info, _profile_badges }),
-
-						...(bot_user.settings.render_details
-							? [
-									MessageComponent.Seperator(),
-
-									MessageComponent.Text(`
--# **DETAILS**
->>> **Gamertag:** ${teapot.user.gamertag == '' ? 'Not Signed In' : `${teapot.user.gamertag}`}
-**Challenges:** ${numberWithCommas(teapot.user.xke_count)}
-**Time Left:** ${teapot.user.timeleft.lifetime == true ? `Lifetime${teapot.user.timeleft.premium == true ? ' (Premium)' : ''}` : `${teapot.user.timeleft.banked.days}d ${teapot.user.timeleft.banked.timeleft}`}
-**Keyvault Time:** ${teapot_kv.time == '' ? 'Not set' : `${truncateRelativeTime(teapot_kv.time)}`}
-`),
-								]
-							: []),
-
-						MessageComponent.Seperator(),
-
-						_memberYearsOfService(env, teapot, bot_user),
-					],
+					components: [..._profileComponent({ bot_user, discord_user, teapot, _game_info, _profile_badges })],
 				},
+
+				...(bot_user.settings.render_details
+					? [
+							{
+								type: MessageComponentTypes.CONTAINER,
+								components: [
+									MessageComponent.Text(`
+-# **Gamertag:** ${teapot.user.gamertag == '' ? 'Not Signed In' : `${teapot.user.gamertag}`}
+-# **Challenges:** ${numberWithCommas(teapot.user.xke_count)}
+-# **Time Left:** ${teapot.user.timeleft.lifetime == true ? `Lifetime${teapot.user.timeleft.premium == true ? ' (Premium)' : ''}` : `${teapot.user.timeleft.banked.days}d ${teapot.user.timeleft.banked.timeleft}`}
+-# **Keyvault Time:** ${teapot_kv.time == '' ? 'Not set' : `${truncateRelativeTime(teapot_kv.time)}`}
+`),
+								],
+							},
+						]
+					: []),
+
+				{
+					type: MessageComponentTypes.CONTAINER,
+					components: [_memberYearsOfService(env, teapot, bot_user)],
+				},
+
 				...(env.CLIENT.ENABLE_PROFILE_DEBUG
 					? [
 							{
@@ -132,21 +141,19 @@ export function _profileComponent({ bot_user, discord_user, teapot, _game_info, 
 		MessageComponent.Text(
 			`${
 				teapot.user.online === true
-					? `**${
+					? `${
 							teapot.user.title.name === 'None Set' || _game_info == undefined
 								? 'Currently Online'
 								: `Playing [${_game_info.name}](https://dbox.tools/marketplace/products/${_game_info.bing_id})`
-						}**`
-					: `**Last Seen <t:${teapot.user.date_lastseen_unix}:R>${
+						}`
+					: `Last Seen <t:${teapot.user.date_lastseen_unix}:R>${
 							teapot.user.title.name === 'None Set' || _game_info == undefined
 								? ''
 								: ` on [${_game_info.name}](https://dbox.tools/marketplace/products/${_game_info.bing_id})`
-						}**`
+						}`
 			}`,
 			-1,
 		),
-
-		...(_profile_badges ? [MessageComponent.Text(`${_profile_badges}`, 1)] : []),
 	];
 
 	const avatarType = bot_user.settings.avatar_type;
@@ -170,10 +177,52 @@ export function _profileComponent({ bot_user, discord_user, teapot, _game_info, 
 			media: {
 				url: avatarUrl,
 			},
+			size: 3,
 		},
 	};
 
-	return [..._resolveBanner(), section];
+	return [
+		..._resolveBanner(),
+		section,
+		...(_profile_badges
+			? [
+					MessageComponent.Seperator(),
+
+					{
+						type: ComponentType.Section,
+						components: [MessageComponent.Text(`${_profile_badges}`, 1)],
+						accessory: {
+							type: 25, // ComponentType.OVERFLOW_MENU
+							groups: [
+								{
+									label: `${getDisplayName(discord_user)}'s Badges`,
+									components: [
+										{
+											type: 26, // ComponentType.MENU_ACTION_ITEM
+											custom_id: 'readonly',
+											label: 'Under Construction 👷‍♂️',
+											description: 'Browse and discover profile badges. Coming Soon....',
+											style: 2, // MenuActionItemStyle.DEFAULT
+											disabled: true,
+										},
+									],
+								},
+								{
+									components: [
+										{
+											type: 26, // ComponentType.MENU_ACTION_ITEM
+											label: 'Learn More',
+											style: 3, // MenuActionItemStyle.LINK
+											url: 'https://supitstom.net/badges',
+										},
+									],
+								},
+							],
+						},
+					},
+				]
+			: []),
+	];
 
 	function _resolveBanner() {
 		const bannerType = bot_user.settings.banner_type;
