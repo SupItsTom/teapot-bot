@@ -48,7 +48,7 @@ async function _defer_file_upload(interaction, env){
     flags: InteractionResponseFlags.IS_COMPONENTS_V2,
 
     components: [
-      MessageComponent.Text(`${teapot.ret?.[0]?.guestmode === "1" ? "> ***XBLS is currently in Freemode — try it for free!***" : ""}`),
+      //MessageComponent.Text(`${teapot.ret?.[0]?.guestmode === "1" ? "> ***XBLS is currently in Freemode — try it for free!***" : ""}`),
       {
         type: MessageComponentTypes.CONTAINER,
         components: [
